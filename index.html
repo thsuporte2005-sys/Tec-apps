@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEC APP - Plataforma de Áreas de Membros</title>
+    <script>
+        if (window.location.protocol !== 'file:') {
+            document.write('<base href="/">');
+        }
+    </script>
+    
+    <!-- Favicon e Ícones -->
+    <link rel="icon" type="image/png" href="imagens/imagenspng.png">
+    <link rel="shortcut icon" href="imagens/imagenspng.png" type="image/png">
+    <link rel="apple-touch-icon" href="imagens/imagenspng.png">
+    <meta name="theme-color" content="#064E3B">
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ADMIN LOGIN -->
+    <div id="admin-login-screen" class="login-screen" style="display: none;">
+        <div class="login-card">
+            <div class="brand" style="justify-content: center; margin-bottom: 24px;">
+              <img src="imagens/imagenspng.png" alt="Logo TEC APP" class="brand-logo">
+              <div class="brand-text" style="text-align: left;">
+                <h1>TEC APP</h1>
+                <p>Plataforma de áreas de membros</p>
+              </div>
+            </div>
+            <div class="form-group" style="text-align:left;">
+                <label>E-mail</label>
+                <input type="email" id="loginEmail" placeholder="admin@tecapp.com">
+            </div>
+            <div class="form-group" style="text-align:left;">
+                <label>Senha</label>
+                <input type="password" id="loginPass" placeholder="123456">
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-top: 16px;" onclick="doAdminLogin()">Entrar na Plataforma</button>
+            <div class="login-hint">Acesso padrão: admin@tecapp.com / 123456</div>
+        </div>
+    </div>
+
+    <!-- MAIN SYSTEM DASHBOARD -->
+    <div id="main-system" style="display: none;">
+        <header class="header main-header">
+            <div class="header-container">
+                <div class="header-left">
+                    <div class="brand">
+                      <img src="imagens/imagenspng.png" alt="Logo TEC APP" class="brand-logo">
+                      <div class="brand-text">
+                        <h1>TEC APP</h1>
+                        <p>Plataforma de áreas de membros</p>
+                      </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-outline" onclick="openTemplatesGallery()"><i data-lucide="layout-template"></i> Templates</button>
+                    <button class="btn btn-primary" onclick="openNovoAppModal()"><i data-lucide="plus"></i> Novo App</button>
+                    <div class="profile-menu-container">
+                        <div id="profileTrigger" class="profile-trigger" style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <div class="profile-avatar-wrap" style="display:flex; align-items:center; justify-content:center;">
+                                <img id="headerProfileAvatar" class="profile-avatar" alt="Perfil" style="display:none; width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                                <div id="headerProfileInitial" class="profile-initial" style="width:32px; height:32px; border-radius:50%; background:var(--green-light); color:var(--green-dark); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:14px;">A</div>
+                            </div>
+                            <span id="headerProfileName" class="profile-name" style="font-weight:600; font-size:13px; color:var(--text-main);">Admin</span>
+                            <i data-lucide="chevron-down" style="width: 14px; margin-left: 4px; color: var(--text-sec);"></i>
+                        </div>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-header"><h4 id="dropProfileName">Admin</h4><p id="dropProfileEmail">admin@tecapp.com</p></div>
+                            <div id="dropdownMenuLinks"></div>
+                            <div class="drop-divider"></div>
+                            <button class="drop-item" style="color:var(--red);" onclick="doAdminLogout()"><i data-lucide="log-out"></i> Sair</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content" id="mainAppsList">
+            <section class="top-section">
+                <div class="top-text">
+                    <h2>Meus Apps</h2>
+                    <p>Crie e gerencie suas áreas de membros exclusivas.</p>
+                </div>
+                <div class="top-actions" style="flex:1; max-width:600px;">
+                    <div class="apps-toolbar">
+                        <div class="search-field">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="search-input" placeholder="Buscar app..." onkeyup="filterApps()">
+                        </div>
+                        <select class="status-filter" id="status-filter" onchange="filterApps()">
+                            <option value="todos">Todos os status</option>
+                            <option value="ativo">Ativo</option>
+                            <option value="rascunho">Rascunho</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            <section class="apps-grid" id="apps-grid"></section>
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <div class="empty-icon"><i data-lucide="layers"></i></div>
+                <h3>Nenhum app criado</h3>
+                <p>Crie sua primeira área de membros ou escolha um template para começar.</p>
+                <div style="display:flex; justify-content:center; gap:12px; margin-top:24px;">
+                    <button class="btn btn-primary" onclick="openNovoAppModal()"><i data-lucide="plus"></i> Criar do Zero</button>
+                    <button class="btn btn-outline" onclick="openTemplatesGallery()"><i data-lucide="layout-template"></i> Usar Template</button>
+                </div>
+            </div>
+        </main>
+        
+        <main class="main-content" id="mainTemplatesGallery" style="display:none;">
+            <div class="flex-between" style="margin-bottom:32px;">
+                <div><h2>Galeria de Templates</h2><p>Comece mais rápido usando uma estrutura pronta.</p></div>
+                <button class="btn btn-outline" onclick="showMainSection('mainAppsList')"><i data-lucide="arrow-left"></i> Voltar aos Apps</button>
+            </div>
+            <div class="apps-grid" id="templates-grid"></div>
+        </main>
+
+        <main class="main-content" id="mainTeamArea" style="display:none;">
+            <div class="flex-between" style="margin-bottom:32px;">
+                <div><h2>Equipe Administrativa</h2><p>Gerencie quem tem acesso ao painel do TEC APP.</p></div>
+                <div style="display:flex; gap:12px;">
+                    <button class="btn btn-outline" onclick="showMainSection('mainAppsList')"><i data-lucide="arrow-left"></i> Voltar aos Apps</button>
+                    <button class="btn btn-primary" onclick="openModal('novoAdminModal')"><i data-lucide="plus"></i> Novo Usuário</button>
+                </div>
+            </div>
+            <div class="stats-grid" style="margin-bottom:32px;">
+                <div class="stat-card"><div class="stat-icon"><i data-lucide="users"></i></div><div class="stat-info"><h4>Total</h4><h2 id="stUsers">0</h2></div></div>
+                <div class="stat-card"><div class="stat-icon"><i data-lucide="check-circle"></i></div><div class="stat-info"><h4>Ativos</h4><h2 id="stActive">0</h2></div></div>
+                <div class="stat-card"><div class="stat-icon" style="color:var(--red);"><i data-lucide="lock"></i></div><div class="stat-info"><h4>Bloqueados</h4><h2 id="stBlocked">0</h2></div></div>
+                <div class="stat-card"><div class="stat-icon"><i data-lucide="mouse-pointer"></i></div><div class="stat-info"><h4>Logins Hoje</h4><h2 id="stLogins">0</h2></div></div>
+            </div>
+            <div class="saas-panel">
+                <div class="flex-between" style="margin-bottom:16px;">
+                    <input type="text" id="searchTeam" placeholder="Buscar nome ou e-mail..." style="max-width:300px;" onkeyup="renderTeamTable()">
+                    <select id="filterTeam" style="max-width:200px;" onchange="renderTeamTable()">
+                        <option value="all">Todos os papéis</option><option value="Dono">Dono</option><option value="Admin">Admin</option><option value="Editor">Editor</option><option value="Visualizador">Visualizador</option>
+                    </select>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="saas-table" id="teamTable" style="width:100%;">
+                        <thead><tr><th>Usuário</th><th>Papel</th><th>Status</th><th>Último Login</th><th>Ações</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <main class="main-content" id="mainLogsArea" style="display:none;">
+            <div class="flex-between" style="margin-bottom:32px;">
+                <div><h2>Logs de Acesso</h2><p>Histórico completo de autenticação administrativa.</p></div>
+                <button class="btn btn-outline" onclick="showMainSection('mainAppsList')"><i data-lucide="arrow-left"></i> Voltar aos Apps</button>
+            </div>
+            <div class="saas-panel" style="overflow-x:auto;">
+                <table class="saas-table" id="logsTable" style="width:100%;">
+                    <thead><tr><th>Data / Hora</th><th>Usuário</th><th>Status</th><th>IP / Disp.</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- APP INTERNAL DASHBOARD (SAAS STYLE) -->
+    <div id="appDashboard" class="dashboard-overlay">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="dash-logo-area">
+                <img id="dashAppLogo" src="imagens/imagenspng.png" alt="Logo">
+                <div class="dash-logo-text">
+                    <h3 id="dashAppName">Nome do App</h3>
+                    <span id="dashAppStatus" class="badge">Ativo</span>
+                </div>
+            </div>
+            <nav class="dash-nav">
+                <button class="dash-nav-item active" onclick="switchDashTab('visao-geral')"><i data-lucide="layout-dashboard"></i> Visão Geral</button>
+                <button class="dash-nav-item" onclick="switchDashTab('publicacao')"><i data-lucide="globe"></i> Publicação</button>
+                
+                <div class="dash-nav-divider">ESTRUTURA & DESIGN</div>
+                <button class="dash-nav-item" onclick="switchDashTab('aparencia')"><i data-lucide="palette"></i> Aparência</button>
+                <button class="dash-nav-item" onclick="switchDashTab('home')"><i data-lucide="layout"></i> Home do App</button>
+                <button class="dash-nav-item" onclick="switchDashTab('idiomas')"><i data-lucide="languages"></i> Idiomas</button>
+                
+                <div class="dash-nav-divider">CONTEÚDO</div>
+                <button class="dash-nav-item" onclick="switchDashTab('cursos')"><i data-lucide="play-circle"></i> Cursos</button>
+                <button class="dash-nav-item" onclick="switchDashTab('pdfs')"><i data-lucide="file-text"></i> PDFs</button>
+                <button class="dash-nav-item" onclick="switchDashTab('entregaveis')"><i data-lucide="package"></i> Entregáveis</button>
+                <button class="dash-nav-item" onclick="switchDashTab('comunidade')"><i data-lucide="message-circle"></i> Comunidade</button>
+                <button class="dash-nav-item" onclick="switchDashTab('avisos')"><i data-lucide="bell"></i> Avisos</button>
+                
+                <div class="dash-nav-divider">VENDAS & ACESSO</div>
+                <button class="dash-nav-item" onclick="switchDashTab('produtos')"><i data-lucide="shopping-bag"></i> Produtos</button>
+                <button class="dash-nav-item" onclick="switchDashTab('membros')"><i data-lucide="users"></i> Membros</button>
+                <button class="dash-nav-item" onclick="switchDashTab('login-aluno')"><i data-lucide="lock"></i> Login do Aluno</button>
+                
+                <div class="dash-nav-divider">AVANÇADO</div>
+                <button class="dash-nav-item" onclick="switchDashTab('dominios')"><i data-lucide="link"></i> Domínios DNS</button>
+                <button class="dash-nav-item" onclick="switchDashTab('integracoes')"><i data-lucide="zap"></i> Integrações</button>
+                <button class="dash-nav-item" onclick="switchDashTab('configuracoes')"><i data-lucide="settings"></i> Config. Gerais</button>
+            </nav>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="dashboard-main-area">
+            <div class="dashboard-topbar">
+                <div class="topbar-left">
+                    <button class="btn btn-outline btn-sm" onclick="tryCloseAppDashboard()"><i data-lucide="arrow-left"></i> Voltar ao Dashboard</button>
+                    <div class="breadcrumb">
+                        <span>Dashboard</span> <i data-lucide="chevron-right"></i> <span id="breadAppName">App</span> <i data-lucide="chevron-right"></i> <strong id="breadCurrentTab">Visão Geral</strong>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn btn-primary" onclick="saveCurrentSection()"><i data-lucide="save"></i> Salvar Alterações</button>
+                    <button class="btn btn-outline" style="background:var(--bg-main);" onclick="startPreviewFlow(currentAppId)"><i data-lucide="external-link"></i> Abrir App Público</button>
+                </div>
+            </div>
+
+            <!-- Onboarding / Orientations Block -->
+            <div class="onboarding-banner">
+                <div class="onboarding-header">
+                    <h2>Personalize seu App</h2>
+                    <p>Visualize em tempo real</p>
+                </div>
+                <div class="onboarding-steps">
+                    <div class="step-card">
+                        <div class="step-icon"><i data-lucide="settings"></i></div>
+                        <div class="step-text">
+                            <h4>1. Dados Gerais</h4>
+                            <p>Configure o nome do app, faça upload do logo e da imagem de capa.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-icon"><i data-lucide="palette"></i></div>
+                        <div class="step-text">
+                            <h4>2. Estilo Visual</h4>
+                            <p>Personalize as cores do app para combinar com sua marca.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-icon"><i data-lucide="message-circle"></i></div>
+                        <div class="step-text">
+                            <h4>3. Canais de Suporte</h4>
+                            <p>Adicione email e WhatsApp para contato com seus usuários.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-icon"><i data-lucide="smartphone"></i></div>
+                        <div class="step-text">
+                            <h4>4. Visualização</h4>
+                            <p>Confira como ficará o app nas telas de Login e Home.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-content-wrapper app-editor-layout">
+                <!-- Center Content Form -->
+                <div class="dashboard-middle" id="dashboard-middle-container">
+                    
+                    <!-- TAB: VISÃO GERAL -->
+                    <div id="dash-visao-geral" class="dash-tab-content active">
+                        <h2>Visão Geral</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Resumo e atalhos rápidos da sua área de membros.</p>
+                        
+                        <div class="stats-grid" style="margin-bottom:32px;">
+                            <div class="stat-card"><div class="stat-icon"><i data-lucide="users"></i></div><div class="stat-info"><h4>Alunos</h4><h2 id="vg-alunos">0</h2></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i data-lucide="play-circle"></i></div><div class="stat-info"><h4>Cursos</h4><h2 id="vg-cursos">0</h2></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i data-lucide="file-text"></i></div><div class="stat-info"><h4>PDFs</h4><h2 id="vg-pdfs">0</h2></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i data-lucide="package"></i></div><div class="stat-info"><h4>Entregáveis</h4><h2 id="vg-entregaveis">0</h2></div></div>
+                        </div>
+
+                        <div class="saas-panel">
+                            <h3>Atalhos Rápidos</h3>
+                            <div class="quick-actions-grid" style="margin-top:16px;">
+                                <button class="quick-action-card" onclick="switchDashTab('publicacao')">
+                                    <i data-lucide="link"></i> <span>Links e Domínio</span>
+                                </button>
+                                <button class="quick-action-card" onclick="switchDashTab('home')">
+                                    <i data-lucide="layout"></i> <span>Editar Home</span>
+                                </button>
+                                <button class="quick-action-card" onclick="saveAsTemplate()">
+                                    <i data-lucide="copy"></i> <span>Salvar como Template</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="saas-panel" style="margin-top:24px;">
+                            <h3>Link de Demonstração</h3>
+                            <p class="text-muted" style="font-size:13px; margin-bottom:16px;">Sua URL pública exclusiva do TEC APP. Todas as alterações em tempo real refletirão neste link.</p>
+                            <div style="display:flex; flex-direction:column; gap:16px;">
+                                <div style="display:flex; flex-direction:column; gap:4px;">
+                                    <label style="font-size:11px; font-weight:700; color:var(--text-sec); text-transform:uppercase;">Domínio de Demonstração:</label>
+                                    <input type="text" id="vgPublicUrlInput" readonly style="width:100%; padding:14px; border:1px solid var(--border); border-radius:12px; background:#f8fafc; color:#334155; font-family:monospace; font-size:14px; outline:none; font-weight:600;">
+                                </div>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('vgPublicUrlInput').value); showToast('Link copiado!')" style="flex:1;"><i data-lucide="copy"></i> Copiar</button>
+                                    <button class="btn btn-outline" onclick="openPublicUrlDemo()" style="flex:1;"><i data-lucide="external-link"></i> Abrir</button>
+                                    <button class="btn btn-outline" id="vgTogglePublishBtn" onclick="toggleAppPublishStatus()" style="flex:1;"><i data-lucide="power"></i> Despublicar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: PUBLICAÇÃO -->
+                    <div id="dash-publicacao" class="dash-tab-content">
+                        <h2>Publicação</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Compartilhe seu app com os alunos.</p>
+                        
+                        <div class="saas-panel" style="margin-bottom:24px;">
+                            <div class="flex-between">
+                                <div>
+                                    <h4 style="display:flex; align-items:center; gap:8px;"><i data-lucide="link" style="color:var(--green-main);"></i> Link Genérico TEC APP</h4>
+                                    <p class="text-muted" style="font-size:13px;">Pronto para uso imediato.</p>
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="copyGenericLink()"><i data-lucide="copy"></i> Copiar</button>
+                            </div>
+                            <div class="code-box" id="pubGenericLink">/app/exemplo</div>
+                        </div>
+
+                        <div class="saas-panel">
+                            <div class="flex-between">
+                                <div>
+                                    <h4 style="display:flex; align-items:center; gap:8px;"><i data-lucide="globe" style="color:var(--blue);"></i> Domínio Personalizado</h4>
+                                    <p class="text-muted" style="font-size:13px;">Conecte sua própria marca (ex: app.seudominio.com).</p>
+                                </div>
+                                <button class="btn btn-outline btn-sm" onclick="switchDashTab('dominios')"><i data-lucide="settings"></i> Configurar</button>
+                            </div>
+                            <div id="pubDomainStatus" style="margin-top:16px; font-size:13px; font-weight:500; color:var(--text-sec);">Nenhum domínio conectado.</div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: APARÊNCIA -->
+                    <div id="dash-aparencia" class="dash-tab-content">
+                        <h2>Aparência</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Personalize as cores, modo e estilo visual do seu app.</p>
+                        
+                        <div class="form-row">
+                            <div class="form-group"><label>Cor Principal <div class="color-picker-wrap"><input type="color" id="apaMainColor" oninput="triggerLivePreview(); this.nextElementSibling.style.color=this.value;"><i data-lucide="paintbrush" class="color-picker-icon" onclick="this.previousElementSibling.click()"></i></div></label></div>
+                            <div class="form-group"><label>Cor Secundária (Fundo Escuro) <div class="color-picker-wrap"><input type="color" id="apaSecColor" oninput="triggerLivePreview(); this.nextElementSibling.style.color=this.value;"><i data-lucide="paintbrush" class="color-picker-icon" onclick="this.previousElementSibling.click()"></i></div></label></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Cor do Topo <div class="color-picker-wrap"><input type="color" id="apaTopColor" oninput="triggerLivePreview(); this.nextElementSibling.style.color=this.value;"><i data-lucide="paintbrush" class="color-picker-icon" onclick="this.previousElementSibling.click()"></i></div></label></div>
+                            <div class="form-group"><label>Cor do Menu Inferior <div class="color-picker-wrap"><input type="color" id="apaBotColor" oninput="triggerLivePreview(); this.nextElementSibling.style.color=this.value;"><i data-lucide="paintbrush" class="color-picker-icon" onclick="this.previousElementSibling.click()"></i></div></label></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Cor dos Textos <div class="color-picker-wrap"><input type="color" id="apaTextColor" oninput="triggerLivePreview(); this.nextElementSibling.style.color=this.value;"><i data-lucide="paintbrush" class="color-picker-icon" onclick="this.previousElementSibling.click()"></i></div></label></div>
+                            <div class="form-group"><label>Cor dos Cards <div class="color-picker-wrap"><input type="color" id="apaCardColor" oninput="triggerLivePreview(); this.nextElementSibling.style.color=this.value;"><i data-lucide="paintbrush" class="color-picker-icon" onclick="this.previousElementSibling.click()"></i></div></label></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Tema Padrão</label><select id="apaThemeMode" onchange="triggerLivePreview()"><option>Claro</option><option>Escuro</option></select></div>
+                            <div class="form-group"><label>Estilo dos Botões</label><select id="apaBtnStyle" onchange="triggerLivePreview()"><option value="solid">Cheio (Solid)</option><option value="outline">Borda (Outline)</option><option value="soft">Suave (Soft)</option></select></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Arredondamento dos Cards</label><select id="apaRadius" onchange="triggerLivePreview()"><option value="8px">Leve (8px)</option><option value="16px">Médio (16px)</option><option value="24px">Arredondado (24px)</option></select></div>
+                            <div class="form-group"><label>Tipografia</label><select id="apaFont" onchange="triggerLivePreview()"><option value="Inter">Inter (Moderna)</option><option value="Poppins">Poppins (Elegante)</option><option value="system-ui">System UI (Nativa)</option></select></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: HOME DO APP -->
+                    <div id="dash-home" class="dash-tab-content">
+                        <h2>Home do App</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Configure o banner e quais seções aparecem na tela inicial.</p>
+                        
+                        <div class="saas-panel" style="margin-bottom:24px;">
+                            <h4>Banners do App</h4>
+                            <p class="text-muted" style="font-size:12px; margin-bottom:16px;">Adicione até 3 banners para exibir em carrossel. Se houver 1, será fixo.</p>
+                            
+                            <div style="display:flex; flex-direction:column; gap:24px;">
+                                <!-- Banner 1 -->
+                                <div style="border:1px solid var(--border); padding:16px; border-radius:var(--radius-md);">
+                                    <h5>Banner 1 (Principal)</h5>
+                                    <div class="form-row" style="margin-top:12px;">
+                                        <div class="form-group"><label>Título (Opcional)</label><input type="text" id="b1Title" oninput="triggerLivePreview()"></div>
+                                        <div class="form-group"><label>Link URL Externo (Opcional)</label><input type="url" id="b1Link" oninput="triggerLivePreview()" placeholder="ex: https://meusite.com/img.png"></div>
+                                    </div>
+                                    <div class="form-group"><label>Ou Upload de Imagem</label>
+                                        <div style="display:flex; gap:12px; align-items:center;">
+                                            <input type="file" onchange="handleImageUpload(event, 'b1Img'); setTimeout(triggerLivePreview,100);">
+                                            <button class="btn btn-outline btn-sm" onclick="removeImage('b1Img'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover Imagem</button>
+                                        </div>
+                                        <div id="b1Img" class="image-preview"></div>
+                                    </div>
+                                </div>
+                                <!-- Banner 2 -->
+                                <div style="border:1px solid var(--border); padding:16px; border-radius:var(--radius-md);">
+                                    <h5>Banner 2</h5>
+                                    <div class="form-row" style="margin-top:12px;">
+                                        <div class="form-group"><label>Título (Opcional)</label><input type="text" id="b2Title" oninput="triggerLivePreview()"></div>
+                                        <div class="form-group"><label>Link URL Externo (Opcional)</label><input type="url" id="b2Link" oninput="triggerLivePreview()" placeholder="ex: https://meusite.com/img2.png"></div>
+                                    </div>
+                                    <div class="form-group"><label>Ou Upload de Imagem</label>
+                                        <div style="display:flex; gap:12px; align-items:center;">
+                                            <input type="file" onchange="handleImageUpload(event, 'b2Img'); setTimeout(triggerLivePreview,100);">
+                                            <button class="btn btn-outline btn-sm" onclick="removeImage('b2Img'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover Imagem</button>
+                                        </div>
+                                        <div id="b2Img" class="image-preview"></div>
+                                    </div>
+                                </div>
+                                <!-- Banner 3 -->
+                                <div style="border:1px solid var(--border); padding:16px; border-radius:var(--radius-md);">
+                                    <h5>Banner 3</h5>
+                                    <div class="form-row" style="margin-top:12px;">
+                                        <div class="form-group"><label>Título (Opcional)</label><input type="text" id="b3Title" oninput="triggerLivePreview()"></div>
+                                        <div class="form-group"><label>Link URL Externo (Opcional)</label><input type="url" id="b3Link" oninput="triggerLivePreview()" placeholder="ex: https://meusite.com/img3.png"></div>
+                                    </div>
+                                    <div class="form-group"><label>Ou Upload de Imagem</label>
+                                        <div style="display:flex; gap:12px; align-items:center;">
+                                            <input type="file" onchange="handleImageUpload(event, 'b3Img'); setTimeout(triggerLivePreview,100);">
+                                            <button class="btn btn-outline btn-sm" onclick="removeImage('b3Img'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover Imagem</button>
+                                        </div>
+                                        <div id="b3Img" class="image-preview"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="saas-panel" style="margin-bottom:24px;">
+                            <h4>Canais de Suporte</h4>
+                            <p class="text-muted" style="font-size:12px; margin-bottom:16px;">Exibe um flutuante no canto inferior direito do app.</p>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <div style="display:flex; gap:8px;">
+                                        <input type="checkbox" id="supEnEmail" onchange="triggerLivePreview()" checked> 
+                                        <input type="email" id="supEmail" placeholder="contato@meuapp.com" oninput="triggerLivePreview()">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>WhatsApp</label>
+                                    <div style="display:flex; gap:8px;">
+                                        <input type="checkbox" id="supEnWa" onchange="triggerLivePreview()" checked> 
+                                        <input type="text" id="supWa" placeholder="5511999999999" oninput="triggerLivePreview()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group"><label>Foto/Ícone do Suporte (Recomendado: 200x200)</label>
+                                <div style="display:flex; gap:12px; align-items:center;">
+                                    <input type="file" onchange="handleImageUpload(event, 'supIcon'); setTimeout(triggerLivePreview,100);">
+                                    <button class="btn btn-outline btn-sm" onclick="removeImage('supIcon'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover</button>
+                                </div>
+                                <div id="supIcon" class="image-preview" style="width:80px;height:80px;border-radius:50%;margin-top:12px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="saas-panel">
+                            <h4>Seções Visíveis</h4>
+                            <p class="text-muted" style="font-size:12px; margin-bottom:16px;">Ative ou desative blocos na Home.</p>
+                            <div class="switch-list">
+                                <label class="switch-item"><input type="checkbox" id="hsCards" onchange="triggerLivePreview()"><span class="slider"></span> <span>Cards Rápidos Superiores</span></label>
+                                <label class="switch-item"><input type="checkbox" id="hsCursos" onchange="triggerLivePreview()"><span class="slider"></span> <span>Cursos</span></label>
+                                <label class="switch-item"><input type="checkbox" id="hsPdfs" onchange="triggerLivePreview()"><span class="slider"></span> <span>PDFs</span></label>
+                                <label class="switch-item"><input type="checkbox" id="hsEntregaveis" onchange="triggerLivePreview()"><span class="slider"></span> <span>Entregáveis</span></label>
+                                <label class="switch-item"><input type="checkbox" id="hsComunidade" onchange="triggerLivePreview()"><span class="slider"></span> <span>Comunidade</span></label>
+                                <label class="switch-item"><input type="checkbox" id="hsAvisos" onchange="triggerLivePreview()"><span class="slider"></span> <span>Avisos</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: CURSOS -->
+                    <div id="dash-cursos" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;">
+                            <div><h2>Cursos</h2><p class="text-muted">Gerencie cursos, módulos e aulas.</p></div>
+                            <button class="btn btn-primary" onclick="openNovoCurso()"><i data-lucide="plus"></i> Novo Curso</button>
+                        </div>
+                        <div id="list-cursos" class="data-list"></div>
+                        
+                        <!-- Form Curso -->
+                        <div id="form-curso" class="saas-panel" style="display:none; border:2px solid var(--green-main);">
+                            <h4>Dados do Curso</h4>
+                            <input type="hidden" id="curId">
+                            <div class="form-group" style="margin-top:12px;"><label>Título *</label><input type="text" id="curTitle" oninput="triggerLivePreview()"></div>
+                            <div class="form-group"><label>Descrição</label><textarea id="curDesc" oninput="triggerLivePreview()"></textarea></div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Capa</label>
+                                    <div style="display:flex; gap:12px; align-items:center;">
+                                        <input type="file" onchange="handleImageUpload(event, 'curCover'); setTimeout(triggerLivePreview,100);">
+                                        <button class="btn btn-outline btn-sm" onclick="removeImage('curCover'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover</button>
+                                    </div>
+                                    <div id="curCover" class="image-preview"></div>
+                                </div>
+                                <div class="form-group"><label>Status</label><select id="curStatus" onchange="triggerLivePreview()"><option>Publicado</option><option>Rascunho</option></select></div>
+                            </div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormCurso()">Cancelar</button><button class="btn btn-primary" onclick="saveCursoLocal()">Salvar Curso</button></div>
+                        </div>
+
+                        <!-- Estrutura do Curso (Módulos) -->
+                        <div id="curso-estrutura" class="saas-panel" style="display:none; margin-top:24px;">
+                            <div class="flex-between" style="margin-bottom:16px;">
+                                <h4>Estrutura: <span id="estCurTitle" style="color:var(--green-main);"></span></h4>
+                                <button class="btn btn-outline btn-sm" onclick="addModule()"><i data-lucide="plus"></i> Módulo</button>
+                            </div>
+                            <div id="list-modulos" class="modules-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: PDFs -->
+                    <div id="dash-pdfs" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>PDFs</h2></div><button class="btn btn-primary" onclick="openNovoPdf()"><i data-lucide="plus"></i> Novo PDF</button></div>
+                        <div id="list-pdfs" class="data-list"></div>
+                        <div id="form-pdf" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="pdfId">
+                            <div class="form-row"><div class="form-group"><label>Título *</label><input type="text" id="pdfTitle" oninput="triggerLivePreview()"></div><div class="form-group"><label>Categoria</label><input type="text" id="pdfCat"></div></div>
+                            <div class="form-group"><label>URL do PDF</label><input type="url" id="pdfUrl"></div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Capa Opcional</label>
+                                    <div style="display:flex; gap:12px; align-items:center;">
+                                        <input type="file" onchange="handleImageUpload(event, 'pdfCover'); setTimeout(triggerLivePreview,100);">
+                                        <button class="btn btn-outline btn-sm" onclick="removeImage('pdfCover'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover</button>
+                                    </div>
+                                    <div id="pdfCover" class="image-preview"></div>
+                                </div>
+                                <div class="form-group"><label>Status</label><select id="pdfStatus" onchange="triggerLivePreview()"><option>Publicado</option><option>Rascunho</option></select></div>
+                            </div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormPdf()">Cancelar</button><button class="btn btn-primary" onclick="savePdfLocal()">Salvar PDF</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: ENTREGÁVEIS -->
+                    <div id="dash-entregaveis" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Entregáveis</h2><p class="text-muted">Bônus, ebooks, arquivos e materiais extras.</p></div><button class="btn btn-primary" onclick="openNovoEnt()"><i data-lucide="plus"></i> Adicionar</button></div>
+                        <div id="list-entregaveis" class="data-list"></div>
+                        <div id="form-ent" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="entId">
+                            <div class="form-row"><div class="form-group"><label>Título *</label><input type="text" id="entTitle" oninput="triggerLivePreview()"></div><div class="form-group"><label>Tipo</label><select id="entType"><option>Ebook</option><option>Checklist</option><option>Planilha</option><option>Aula extra</option><option>Link externo</option><option>Arquivo</option><option>Bônus</option></select></div></div>
+                            <div class="form-group"><label>Descrição</label><textarea id="entDesc" oninput="triggerLivePreview()"></textarea></div>
+                            <div class="form-group"><label>URL ou Conteúdo</label><input type="text" id="entUrl"></div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Capa / Ícone</label>
+                                    <div style="display:flex; gap:12px; align-items:center;">
+                                        <input type="file" onchange="handleImageUpload(event, 'entCover'); setTimeout(triggerLivePreview,100);">
+                                        <button class="btn btn-outline btn-sm" onclick="removeImage('entCover'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover</button>
+                                    </div>
+                                    <div id="entCover" class="image-preview"></div>
+                                </div>
+                                <div class="form-group"><label>Status</label><select id="entStatus" onchange="triggerLivePreview()"><option>Publicado</option><option>Rascunho</option></select></div>
+                            </div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormEnt()">Cancelar</button><button class="btn btn-primary" onclick="saveEntLocal()">Salvar</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: PRODUTOS -->
+                    <div id="dash-produtos" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Produtos</h2><p class="text-muted">Conecte com Hotmart, Kiwify, etc.</p></div><button class="btn btn-primary" onclick="openNovoProd()"><i data-lucide="plus"></i> Novo Produto</button></div>
+                        <div id="list-produtos" class="data-list"></div>
+                        <div id="form-prod" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="prodId">
+                            <div class="form-row">
+                                <div class="form-group"><label>Nome do Produto *</label><input type="text" id="prodName"></div>
+                                <div class="form-group"><label>Plataforma</label><select id="prodPlatform"><option>Hotmart</option><option>Kiwify</option><option>LastLink</option><option>Kirvano</option><option>Eduzz</option><option>Monetizze</option><option>Outra</option></select></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Liberação</label><select id="prodRel"><option>Imediata</option><option>Dias após a compra</option><option>Data exata</option></select></div>
+                                <div class="form-group"><label>Oferta</label><select id="prodOffer"><option>Produto principal</option><option>Order bump</option><option>Upsell</option><option>Downsell</option><option>Bônus</option></select></div>
+                            </div>
+                            <div class="form-group" style="background:var(--bg-main); padding:16px; border-radius:8px; border:1px solid var(--border);">
+                                <label>IDs na Plataforma</label>
+                                <div style="display:flex; gap:8px;"><input type="text" id="prodIdInput" placeholder="Ex: 123456"><button class="btn btn-outline" onclick="addProdTag()">Add</button></div>
+                                <div id="prodTags" class="tags-container" style="margin-top:12px;"></div>
+                                <a href="#" onclick="alert('Instruções simuladas para pegar ID nas plataformas.'); return false;" style="font-size:12px; color:var(--blue); display:inline-block; margin-top:8px;">Como obter o ID?</a>
+                            </div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormProd()">Cancelar</button><button class="btn btn-primary" onclick="saveProdLocal()">Salvar Produto</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: COMUNIDADE -->
+                    <div id="dash-comunidade" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Comunidade</h2><p class="text-muted">Gerencie o feed social.</p></div><button class="btn btn-primary" onclick="openNovoPost()"><i data-lucide="plus"></i> Criar Post</button></div>
+                        <div id="list-posts" class="data-list"></div>
+                        <div id="form-post" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="postId">
+                            <div class="form-group"><label>Autor</label><input type="text" id="postAuthor" value="Admin"></div>
+                            <div class="form-group"><label>Conteúdo</label><textarea id="postContent" rows="4"></textarea></div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Imagem Opcional</label><input type="file" onchange="handleImageUpload(event, 'postImg')"><div id="postImg" class="image-preview"></div></div>
+                                <div class="form-group"><label>Status</label><select id="postStatus"><option>Publicado</option><option>Rascunho</option><option>Agendado</option></select></div>
+                            </div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormPost()">Cancelar</button><button class="btn btn-primary" onclick="savePostLocal()">Salvar Post</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: AVISOS -->
+                    <div id="dash-avisos" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Avisos</h2></div><button class="btn btn-primary" onclick="openNovoAviso()"><i data-lucide="plus"></i> Novo Aviso</button></div>
+                        <div id="list-avisos" class="data-list"></div>
+                        <div id="form-aviso" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="avisoId">
+                            <div class="form-row"><div class="form-group"><label>Título</label><input type="text" id="avisoTitle"></div><div class="form-group"><label>Tipo</label><select id="avisoType"><option>Informação</option><option>Promoção</option><option>Urgente</option><option>Atualização</option></select></div></div>
+                            <div class="form-group"><label>Mensagem</label><textarea id="avisoMsg" rows="3"></textarea></div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormAviso()">Cancelar</button><button class="btn btn-primary" onclick="saveAvisoLocal()">Salvar Aviso</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: MEMBROS -->
+                    <div id="dash-membros" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Membros</h2><p class="text-muted">Gerencie o acesso dos alunos manualmente.</p></div></div>
+                        <div id="list-membros" class="data-list"></div>
+                    </div>
+
+                    <!-- TAB: LOGIN DO ALUNO -->
+                    <div id="dash-login-aluno" class="dash-tab-content">
+                        <h2>Login do Aluno</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Defina como os usuários acessam seu conteúdo.</p>
+                        
+                        <div class="saas-panel">
+                            <div class="form-group"><label>Modo de Acesso</label><select id="logAccessType" onchange="triggerLivePreview()"><option value="free_access">Acesso Livre (Sem login)</option><option value="email_only">Somente E-mail</option><option value="email_password">E-mail + Senha</option></select></div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Permitir Cadastro Gratuito?</label><select id="logFreeSignup"><option value="true">Sim</option><option value="false">Não</option></select></div>
+                                <div class="form-group"><label>Exigir Aprovação Manual?</label><select id="logApproval"><option value="true">Sim</option><option value="false">Não</option></select></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Texto na Tela de Login</label><input type="text" id="logMsg" oninput="triggerLivePreview()"></div>
+                                <div class="form-group"><label>Cor do Botão</label><input type="color" id="logBtnColor" oninput="triggerLivePreview()"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: IDIOMAS -->
+                    <div id="dash-idiomas" class="dash-tab-content">
+                        <h2>Idiomas</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Traduza o app final automaticamente.</p>
+                        <div class="saas-panel">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Idioma Padrão do App</label>
+                                    <select id="langDefault" onchange="triggerLivePreview()">
+                                        <option value="pt-BR">Português Brasil</option>
+                                        <option value="en">English</option>
+                                        <option value="es">Español</option>
+                                        <option value="fr">Français</option>
+                                        <option value="it">Italiano</option>
+                                        <option value="de">Deutsch</option>
+                                        <option value="nl">Nederlands</option>
+                                        <option value="ar">العربية (Árabe)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Permitir aluno trocar de idioma?</label>
+                                    <select id="langAllowStudent"><option value="true">Sim</option><option value="false">Não</option></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: DOMINIOS -->
+                    <div id="dash-dominios" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Domínios DNS</h2><p class="text-muted">Conecte uma URL exclusiva.</p></div><button class="btn btn-primary" onclick="openNovoDominio()"><i data-lucide="plus"></i> Novo Domínio</button></div>
+                        <div id="list-dominios" class="data-list"></div>
+                        
+                        <div id="form-dominio" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="domId">
+                            <div class="form-row">
+                                <div class="form-group"><label>Endereço do Domínio</label><input type="text" id="domUrl" placeholder="ex: app.meusite.com"></div>
+                                <div class="form-group"><label>Tipo de Conexão</label><select id="domType" onchange="updateDnsInstructions()"><option value="sub">Subdomínio (CNAME)</option><option value="root">Domínio Raiz (A)</option></select></div>
+                            </div>
+                            <div class="dns-box" id="dnsInstBox" style="background:#111; color:#10B981; padding:16px; font-family:monospace; font-size:12px; border-radius:8px; margin-bottom:16px;">
+                                Tipo: CNAME<br>Nome: app<br>Valor: tecapp.pages.dev
+                            </div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormDominio()">Cancelar</button><button class="btn btn-primary" onclick="verifyDominioLocal()">Verificar Domínio</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: INTEGRAÇÕES -->
+                    <div id="dash-integracoes" class="dash-tab-content">
+                        <div class="flex-between" style="margin-bottom:24px;"><div><h2>Integrações</h2><p class="text-muted">Webhooks e APIs.</p></div><button class="btn btn-primary" onclick="openNovaIntegracao()"><i data-lucide="plus"></i> Nova</button></div>
+                        <div id="list-integracoes" class="data-list"></div>
+                        <div id="form-integracao" class="saas-panel" style="display:none;">
+                            <input type="hidden" id="intId">
+                            <div class="form-row">
+                                <div class="form-group"><label>Nome</label><input type="text" id="intName"></div>
+                                <div class="form-group"><label>Plataforma</label><select id="intPlat"><option>Hotmart</option><option>Kiwify</option><option>Webhook Personalizado</option></select></div>
+                            </div>
+                            <div class="form-group"><label>API Key / Token</label><input type="password" id="intToken"></div>
+                            <div class="form-group"><label>Webhook URL Gerada</label><input type="text" id="intWebhook" readonly style="background:var(--bg-main);"></div>
+                            <div class="flex-end gap-2"><button class="btn btn-outline" onclick="closeFormIntegracao()">Cancelar</button><button class="btn btn-primary" onclick="testSaveIntegracao()">Testar & Salvar</button></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: CONFIGURACOES -->
+                    <div id="dash-configuracoes" class="dash-tab-content">
+                        <h2>Configurações Gerais</h2>
+                        <div class="saas-panel" style="margin-top:24px;">
+                            <div class="form-row">
+                                <div class="form-group"><label>Nome do App</label><input type="text" id="cfgName" oninput="document.getElementById('dashAppName').innerText=this.value; triggerLivePreview();"></div>
+                                <div class="form-group"><label>Status do App</label><select id="cfgStatus" onchange="document.getElementById('dashAppStatus').innerText=this.value;"><option>Ativo</option><option>Rascunho</option></select></div>
+                            </div>
+                            <div class="form-group"><label>Descrição Interna</label><textarea id="cfgDesc" rows="2"></textarea></div>
+                            <div class="form-group"><label>Logo do App</label>
+                                <div style="display:flex; gap:12px; align-items:center;">
+                                    <input type="file" onchange="handleImageUpload(event, 'cfgLogo'); setTimeout(triggerLivePreview,100);">
+                                    <button class="btn btn-outline btn-sm" onclick="removeImage('cfgLogo'); setTimeout(triggerLivePreview,100);" style="color:var(--red);"><i data-lucide="trash"></i> Remover</button>
+                                </div>
+                                <div id="cfgLogo" class="image-preview"></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-danger" style="margin-top:24px;" onclick="if(confirm('Tem certeza? Isso apagará o app e todos os seus dados.')){ deleteCurrentApp(); }"><i data-lucide="trash"></i> Apagar App Definitivamente</button>
+                    </div>
+
+                </div>
+
+                <!-- Column 2: Login Preview -->
+                <div class="dashboard-right-preview">
+                    <div class="live-preview-header">
+                        <div style="display:flex; align-items:center; gap:6px;"><div style="width:6px;height:6px;border-radius:50%;background:#ef4444;"></div><div style="width:6px;height:6px;border-radius:50%;background:#f59e0b;"></div><div style="width:6px;height:6px;border-radius:50%;background:#10b981;"></div></div>
+                        <span style="font-size:11px; font-weight:600; letter-spacing:1px;">TELA DE LOGIN</span>
+                        <i data-lucide="smartphone" style="width:14px;height:14px;"></i>
+                    </div>
+                    <div id="livePreviewLogin" class="live-preview-content"></div>
+                </div>
+
+                <!-- Column 3: Home Preview -->
+                <div class="dashboard-right-preview">
+                    <div class="live-preview-header">
+                        <div style="display:flex; align-items:center; gap:6px;"><div style="width:6px;height:6px;border-radius:50%;background:#ef4444;"></div><div style="width:6px;height:6px;border-radius:50%;background:#f59e0b;"></div><div style="width:6px;height:6px;border-radius:50%;background:#10b981;"></div></div>
+                        <span style="font-size:11px; font-weight:600; letter-spacing:1px;">TELA HOME</span>
+                        <i data-lucide="smartphone" style="width:14px;height:14px;"></i>
+                    </div>
+                    <div id="livePreviewHome" class="live-preview-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- PUBLIC PREVIEW (Simulação do App do Aluno) -->
+    <!-- ============================================== -->
+    <div id="previewView" class="preview-overlay">
+        <div class="preview-container" id="prevMainContainer">
+            
+            <div id="studentLoginScreen" class="student-login-screen">
+                <div class="student-login-card">
+                    <img id="slLogo" src="" alt="App Logo" class="login-logo" style="display:none; max-width:80px; margin:0 auto 16px; border-radius:8px;">
+                    <h2 id="slTitle">Nome do App</h2>
+                    <p id="slMsg" style="margin-bottom:24px; color:var(--text-sec);">Faça login para acessar</p>
+                    
+                    <div id="slEmailBox" class="form-group" style="text-align:left;"><label id="lblEmail">E-mail</label><input type="email" id="slEmail" placeholder="seu@email.com"></div>
+                    <div id="slPassBox" class="form-group" style="text-align:left;"><label id="lblPass">Senha</label><input type="password" id="slPass" placeholder="******"></div>
+                    
+                    <button class="btn btn-primary btn-block" id="slBtn" style="margin-top:8px;" onclick="doStudentLogin()">Entrar</button>
+                    <div id="slSignupLink" style="margin-top:16px; font-size:13px; color:var(--blue); cursor:pointer;" onclick="alert('Cadastro simulação via i18n.')">Criar acesso</div>
+                </div>
+            </div>
+
+            <div id="studentAppContent" style="display:none; padding-bottom:80px;">
+                <header class="preview-header" id="prevHeader">
+                    <div class="prev-logo-area"><img id="prevLogo" src=""><h2 id="prevAppName">App</h2></div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <select id="studentLangSelector" onchange="changeStudentLang()" style="padding:4px 8px; font-size:12px; width:auto; border-radius:4px; border:1px solid rgba(128,128,128,0.2); background:transparent; display:none;">
+                            <option value="pt-BR">PT</option><option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option><option value="it">IT</option><option value="de">DE</option><option value="nl">NL</option><option value="ar">AR</option>
+                        </select>
+                        <i data-lucide="bell" style="width:18px;height:18px;"></i>
+                    </div>
+                </header>
+                
+                <main class="preview-main" id="prevMainContent" style="min-height: 80vh; padding:0;"></main>
+
+                <nav class="preview-bottom-nav" id="prevBotNav">
+                    <div class="bot-nav-item active" onclick="renderPreviewTab('home', this)"><i data-lucide="home"></i> <span id="lblNavHome">Início</span></div>
+                    <div class="bot-nav-item" id="pnav-cursos" onclick="renderPreviewTab('cursos', this)"><i data-lucide="play-circle"></i> <span id="lblNavCursos">Cursos</span></div>
+                    <div class="bot-nav-item" id="pnav-entregaveis" onclick="renderPreviewTab('entregaveis', this)"><i data-lucide="package"></i> <span id="lblNavExtras">Extras</span></div>
+                    <div class="bot-nav-item" id="pnav-comunidade" onclick="renderPreviewTab('comunidade', this)"><i data-lucide="message-circle"></i> <span id="lblNavComunidade">Comunidade</span></div>
+                    <div class="bot-nav-item" onclick="renderPreviewTab('perfil', this)"><i data-lucide="user"></i> <span id="lblNavPerfil">Perfil</span></div>
+                </nav>
+            </div>
+
+            <button class="btn-close-preview" onclick="closePreview()"><i data-lucide="arrow-left"></i> Voltar</button>
+        </div>
+    </div>
+
+    <!-- Edit Admin Modals (Hidden structure for simplicity, logic handled in JS) -->
+    <div id="adminProfileModal" class="modal-overlay" style="z-index: 5000;">
+        <div class="modal" style="max-width:600px;">
+            <div class="modal-header">
+                <div><h3>Editar Perfil</h3><p class="text-muted" style="font-size:13px;">Gerencie suas informações e segurança.</p></div>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('adminProfileModal')">X</button>
+            </div>
+            <div class="modal-body" style="background:var(--bg-main);">
+                <div class="saas-panel" style="margin-bottom:20px; padding:24px;">
+                    <div style="display:flex; align-items:center; gap:24px; margin-bottom:24px;">
+                        <div style="position:relative;">
+                            <img id="profModalAvatar" src="imagens/imagenspng.png" style="width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--border);">
+                            <label style="position:absolute; bottom:-4px; right:-4px; background:var(--white); border:1px solid var(--border); border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i data-lucide="camera" style="width:14px;"></i><input type="file" style="display:none;" onchange="handleProfileAvatarUpload(event)"></label>
+                        </div>
+                        <div><h4 id="profModalTitleName" style="font-size:18px;">Nome</h4><span id="profModalRole" class="badge badge-active">Admin</span></div>
+                    </div>
+
+                    <div class="inline-edit-group">
+                        <label>Nome Completo</label>
+                        <div class="flex-between">
+                            <span id="dispProfName" style="font-weight:500;">Nome</span>
+                            <button class="btn btn-sm" style="color:var(--blue);" onclick="enableInlineEdit('Name')"><i data-lucide="pencil" style="width:14px;"></i> Editar</button>
+                        </div>
+                        <div id="editProfName" style="display:none; margin-top:8px;" class="flex-between gap-2"><input type="text" id="inpProfName"><button class="btn btn-primary btn-sm" onclick="saveProfileField('Name')">Salvar</button></div>
+                    </div>
+
+                    <div class="inline-edit-group" style="margin-top:16px;">
+                        <label>E-mail</label>
+                        <div class="flex-between">
+                            <span id="dispProfEmail" style="font-weight:500;">E-mail</span>
+                            <button class="btn btn-sm" style="color:var(--blue);" onclick="enableInlineEdit('Email')"><i data-lucide="pencil" style="width:14px;"></i> Editar</button>
+                        </div>
+                        <div id="editProfEmail" style="display:none; margin-top:8px;" class="flex-between gap-2"><input type="email" id="inpProfEmail"><button class="btn btn-primary btn-sm" onclick="saveProfileField('Email')">Salvar</button></div>
+                    </div>
+
+                    <div class="inline-edit-group" style="margin-top:16px;">
+                        <label>Documento Fiscal (Opcional)</label>
+                        <div class="flex-between">
+                            <span id="dispProfDoc" style="font-weight:500;">Não informado</span>
+                            <button class="btn btn-sm" style="color:var(--blue);" onclick="enableInlineEdit('Doc')"><i data-lucide="pencil" style="width:14px;"></i> Editar</button>
+                        </div>
+                        <div id="editProfDoc" style="display:none; margin-top:8px;" class="flex-between gap-2"><input type="text" id="inpProfDoc"><button class="btn btn-primary btn-sm" onclick="saveProfileField('Doc')">Salvar</button></div>
+                    </div>
+                </div>
+
+                <div class="saas-panel" style="padding:24px;">
+                    <div class="flex-between">
+                        <div><h4 style="display:flex; align-items:center; gap:8px;"><i data-lucide="shield" style="color:var(--green-main); width:18px;"></i> Segurança</h4><p class="text-muted" style="font-size:12px; margin-top:4px;">Alteração de Senha Segura</p></div>
+                        <button class="btn btn-outline btn-sm" onclick="document.getElementById('passChangeArea').style.display='block';"><i data-lucide="lock" style="width:14px;"></i> Alterar Senha</button>
+                    </div>
+                    <div id="passChangeArea" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+                        <div class="form-group"><label>Senha Atual</label><input type="password" id="oldPass"></div>
+                        <div class="form-group"><label>Nova Senha (mín. 6 chars)</label><input type="password" id="newPass"></div>
+                        <div class="form-group"><label>Confirmar Nova Senha</label><input type="password" id="confirmNewPass"></div>
+                        <div class="flex-end gap-2"><button class="btn btn-outline btn-sm" onclick="document.getElementById('passChangeArea').style.display='none';">Cancelar</button><button class="btn btn-primary btn-sm" onclick="updateProfilePassword()">Salvar Nova Senha</button></div>
+                    </div>
+                </div>
+
+                <div style="font-size:11px; color:var(--text-sec); text-align:center; margin-top:16px;">
+                    Conta criada em: <span id="profCreatedOn"></span> &bull; Método: <span id="profAuthMethod"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals for Admin Team -->
+    <div id="novoAdminModal" class="modal-overlay" style="z-index: 5000;">
+        <div class="modal modal-small">
+            <div class="modal-header"><h3>Usuário da Equipe</h3><button class="btn btn-outline btn-sm" onclick="closeModal('novoAdminModal')">X</button></div>
+            <div class="modal-body">
+                <input type="hidden" id="tuId">
+                <div class="form-group"><label>Nome *</label><input type="text" id="tuName"></div>
+                <div class="form-group"><label>E-mail *</label><input type="email" id="tuEmail"></div>
+                <div class="form-group"><label>Senha * (mín 6 chars)</label><input type="password" id="tuPass" placeholder="Obrigatório para novo usuário"></div>
+                <div class="form-group"><label>Papel</label><select id="tuRole"><option value="Admin">Admin</option><option value="Editor">Editor</option><option value="Visualizador">Visualizador</option></select></div>
+                <button class="btn btn-primary btn-block" onclick="saveTeamUser()">Salvar Usuário</button>
+            </div>
+        </div>
+    </div>
+    <div id="themeModal" class="modal-overlay" style="z-index: 5000;">
+        <div class="modal modal-small">
+            <div class="modal-header"><h3>Tema do Sistema</h3><button class="btn btn-outline btn-sm" onclick="closeModal('themeModal')">X</button></div>
+            <div class="modal-body"><select id="sysThemeSelect" class="form-group"><option value="light">Claro</option><option value="dark">Escuro</option><option value="system">Sistema</option></select><button class="btn btn-primary" onclick="saveSystemTheme()">Aplicar</button></div>
+        </div>
+    </div>
+    <div id="adminUsersModal" class="modal-overlay" style="z-index: 5000;">
+        <div class="modal modal-small">
+            <div class="modal-header"><h3>Equipe</h3><button class="btn btn-outline btn-sm" onclick="closeModal('adminUsersModal')">X</button></div>
+            <div class="modal-body"><p>Gerenciamento de admin restrito na versão SaaS.</p></div>
+        </div>
+    </div>
+    <div id="appModal" class="modal-overlay" style="z-index: 5000;">
+        <div class="modal modal-small">
+            <div class="modal-header"><h3>Novo App</h3><button class="btn btn-outline btn-sm" onclick="closeModal('appModal')">X</button></div>
+            <div class="modal-body"><input type="text" id="appName" class="form-group" placeholder="Nome do App *"><button class="btn btn-primary" onclick="saveApp()">Criar App</button></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
